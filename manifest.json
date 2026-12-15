@@ -1,0 +1,8 @@
+{
+  "name": "Méthode SMM",
+  "short_name": "Méthode SMM",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0d10",
+  "theme_color": "#0b0d10"
+}
