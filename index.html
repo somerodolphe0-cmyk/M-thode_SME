@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Méthode SMM</title>
+  <title>Méthode SME</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0b0d10" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -17,17 +17,15 @@
       --text: #f5f6f8;
       --muted: #9aa3b2;
       --red: #ef4444;
-      --red-soft: rgba(239, 68, 68, 0.14);
       --green: #22c55e;
-      --green-soft: rgba(34, 197, 94, 0.14);
-      --border: rgba(212, 175, 55, 0.22);
+      --border: rgba(212, 175, 55, 0.24);
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
       background: var(--bg);
       color: var(--text);
-      padding: 16px 14px 90px;
+      padding: 16px 14px 95px;
     }
     .header {
       display: flex;
@@ -36,6 +34,7 @@
       border-bottom: 1px solid var(--border);
       padding-bottom: 12px;
       margin-bottom: 14px;
+      gap: 8px;
     }
     .brand { font-size: 20px; font-weight: 800; color: var(--gold); letter-spacing: 0.5px; }
     .badge {
@@ -45,6 +44,7 @@
       background: var(--card-2);
       border: 1px solid var(--border);
       color: var(--gold);
+      white-space: nowrap;
     }
     .modes {
       display: grid;
@@ -71,6 +71,7 @@
       gap: 8px;
       margin-bottom: 14px;
       overflow-x: auto;
+      padding-bottom: 4px;
     }
     .tab-btn {
       padding: 8px 12px;
@@ -120,10 +121,65 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .btn-del {
+      background: rgba(239, 68, 68, 0.14);
+      color: var(--red);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-mini-gold {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .major-card {
+      background: var(--card-2);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .major-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .major-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+    .sub-list {
+      margin-top: 8px;
+      padding-left: 10px;
+      border-left: 2px solid rgba(212, 175, 55, 0.35);
+    }
+    .sub-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 8px;
+      border-radius: 8px;
+      background: rgba(11, 13, 16, 0.55);
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
     .cat-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       padding: 10px 12px;
       border-radius: 10px;
       background: var(--card-2);
@@ -155,7 +211,7 @@
 </head>
 <body>
   <div class="header">
-    <div class="brand">MÉTHODE SMM</div>
+    <div class="brand">MÉTHODE SME</div>
     <div id="netBadge" class="badge">Vérification...</div>
   </div>
 
@@ -176,14 +232,14 @@
     <div class="card">
       <h3>🎤 Enregistrement oral ou manuel</h3>
       <div class="row">
-        <button class="btn-voice" onclick="startVoice()">🎙️ Parler (ex: 5000 essence)</button>
+        <button class="btn-voice" onclick="startVoice()">🎙️ Parler (ex: 500 tomate ou 5000 essence)</button>
         <select id="txType" onchange="toggleTypeStyle()">
           <option value="expense">Dépense (Rouge)</option>
           <option value="income">Revenu (Vert)</option>
         </select>
       </div>
       <div class="row">
-        <select id="txCategory"></select>
+        <select id="txTarget"></select>
         <input id="txAmount" type="number" placeholder="Montant (FCFA)" />
       </div>
       <div class="row">
@@ -194,15 +250,20 @@
     </div>
 
     <div class="card">
-      <h3>➕ Nouvelle catégorie personnalisée</h3>
+      <h3>➕ Gérer les grands points et sous-points</h3>
       <div class="row">
-        <input id="newCatName" type="text" placeholder="Nom de la catégorie..." />
-        <button class="btn-gold" onclick="addCustomCategory()">Ajouter</button>
+        <input id="newMajorName" type="text" placeholder="Nouveau grand point..." />
+        <button class="btn-gold" onclick="addMajorPoint()">+ Grand point</button>
+      </div>
+      <div class="row">
+        <select id="subParentSelect"></select>
+        <input id="newSubName" type="text" placeholder="Nouveau sous-point..." />
+        <button class="btn-gold" onclick="addSubPoint()">+ Sous-point</button>
       </div>
     </div>
 
     <div class="card">
-      <h3 id="catListTitle">Catégories du mois (FCFA)</h3>
+      <h3 id="catListTitle">Structure du mois (FCFA)</h3>
       <div id="categoryTotals"></div>
     </div>
 
@@ -246,29 +307,59 @@
     const SUPABASE_URL = "https://ednbghubjpmnxwuezdan.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_CAJxZ43_wqraVmooOtE5Ig_C93p9YuU";
 
-    const DEFAULT_CATEGORIES = {
+    const DEFAULT_STRUCTURE = {
       maison: [
-        "Nourritures achetées",
-        "Nourritures préparées par soi",
-        "Électricité",
-        "Eau",
-        "Lessive",
-        "Pressing"
+        {
+          id: "maj_nourriture_preparee",
+          name: "Nourriture préparée",
+          isMajorGroup: true,
+          subpoints: ["Tomate", "Oignon", "Sel", "Pâte de tomate"]
+        },
+        {
+          id: "maj_nourriture_achetee",
+          name: "Nourriture achetée",
+          isMajorGroup: true,
+          subpoints: ["Haricots", "Riz gras"]
+        },
+        {
+          id: "maj_electricite",
+          name: "Électricité",
+          isMajorGroup: false,
+          subpoints: []
+        },
+        {
+          id: "maj_eau",
+          name: "Eau",
+          isMajorGroup: false,
+          subpoints: []
+        },
+        {
+          id: "maj_lessive",
+          name: "Lessive",
+          isMajorGroup: false,
+          subpoints: []
+        },
+        {
+          id: "maj_pressing",
+          name: "Pressing",
+          isMajorGroup: false,
+          subpoints: []
+        }
       ],
       sylva: [
-        "Essence",
-        "Nourriture",
-        "Parking",
-        "Alcool",
-        "Unité / Méga",
-        "Chaussures",
-        "Chaussettes",
-        "Habits / Pull",
-        "Revenus divers"
+        { id: "syl_essence", name: "Essence", isMajorGroup: false, subpoints: [] },
+        { id: "syl_nourriture", name: "Nourriture", isMajorGroup: false, subpoints: [] },
+        { id: "syl_parking", name: "Parking", isMajorGroup: false, subpoints: [] },
+        { id: "syl_alcool", name: "Alcool", isMajorGroup: false, subpoints: [] },
+        { id: "syl_unite_mega", name: "Unité / Méga", isMajorGroup: false, subpoints: [] },
+        { id: "syl_chaussures", name: "Chaussures", isMajorGroup: false, subpoints: [] },
+        { id: "syl_chaussettes", name: "Chaussettes", isMajorGroup: false, subpoints: [] },
+        { id: "syl_habits_pull", name: "Habits / Pull", isMajorGroup: false, subpoints: [] },
+        { id: "syl_revenus_divers", name: "Revenus divers", isMajorGroup: false, subpoints: [] }
       ]
     };
 
-    const STORAGE_KEY = "methode_smm_state_v1";
+    const STORAGE_KEY = "methode_sme_v2_state";
     let currentMode = "maison";
     let currentTab = "dashboard";
     let sb = null;
@@ -302,6 +393,10 @@
       });
     }
 
+    function cloneDefaults() {
+      return JSON.parse(JSON.stringify(DEFAULT_STRUCTURE));
+    }
+
     function loadState() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
@@ -310,10 +405,7 @@
         } catch (e) {}
       }
       return {
-        categories: {
-          maison: [...DEFAULT_CATEGORIES.maison],
-          sylva: [...DEFAULT_CATEGORIES.sylva]
-        },
+        groups: cloneDefaults(),
         transactions: [],
         pendingSync: []
       };
@@ -321,20 +413,15 @@
 
     let state = loadState();
 
-    function ensureDefaultCategories() {
-      state.categories = state.categories || {};
-      state.categories.maison = state.categories.maison || [...DEFAULT_CATEGORIES.maison];
-      state.categories.sylva = state.categories.sylva || [...DEFAULT_CATEGORIES.sylva];
-      for (const c of DEFAULT_CATEGORIES.maison) {
-        if (!state.categories.maison.includes(c)) state.categories.maison.push(c);
-      }
-      for (const c of DEFAULT_CATEGORIES.sylva) {
-        if (!state.categories.sylva.includes(c)) state.categories.sylva.push(c);
-      }
+    function normalizeName(str) {
+      return String(str || "")
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
     }
 
     function saveState() {
-      ensureDefaultCategories();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
@@ -371,7 +458,7 @@
         typeSelect.disabled = false;
       }
       toggleTypeStyle();
-      populateCategories();
+      populateSelectors();
       renderAll();
     }
 
@@ -380,11 +467,35 @@
       typeSelect.style.color = typeSelect.value === "income" ? "#22c55e" : "#ef4444";
     }
 
-    function populateCategories() {
-      ensureDefaultCategories();
-      const select = document.getElementById("txCategory");
-      const cats = state.categories[currentMode] || [];
-      select.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+    function populateSelectors(selectedTargetValue = null) {
+      const list = state.groups[currentMode] || [];
+      const targetSelect = document.getElementById("txTarget");
+      const parentSelect = document.getElementById("subParentSelect");
+
+      let targetOptions = [];
+      let parentOptions = [];
+
+      list.forEach(g => {
+        parentOptions.push(`<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`);
+        if (Array.isArray(g.subpoints) && g.subpoints.length > 0) {
+          g.subpoints.forEach(sub => {
+            const val = `sub:${g.id}::${sub}`;
+            targetOptions.push(
+              `<option value="${escapeHtml(val)}">${escapeHtml(g.name)} → ${escapeHtml(sub)}</option>`
+            );
+          });
+        } else {
+          const val = `maj:${g.id}`;
+          targetOptions.push(`<option value="${escapeHtml(val)}">${escapeHtml(g.name)}</option>`);
+        }
+      });
+
+      targetSelect.innerHTML = targetOptions.join("");
+      parentSelect.innerHTML = parentOptions.join("");
+
+      if (selectedTargetValue && [...targetSelect.options].some(o => o.value === selectedTargetValue)) {
+        targetSelect.value = selectedTargetValue;
+      }
     }
 
     function setTab(tab, el) {
@@ -405,411 +516,113 @@
         .replace(/"/g, "&quot;");
     }
 
-    function addCustomCategory() {
-      const input = document.getElementById("newCatName");
+    function addMajorPoint() {
+      const input = document.getElementById("newMajorName");
       const name = input.value.trim();
       if (!name) return;
-      ensureDefaultCategories();
-      if (!state.categories[currentMode].includes(name)) {
-        state.categories[currentMode].push(name);
+
+      const list = state.groups[currentMode] || [];
+      const exists = list.some(g => normalizeName(g.name) === normalizeName(name));
+      if (!exists) {
+        list.push({
+          id: "maj_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          name,
+          isMajorGroup: false,
+          subpoints: []
+        });
         saveState();
-        populateCategories();
+        populateSelectors();
         renderAll();
       }
       input.value = "";
     }
 
+    function deleteMajorPoint(groupId) {
+      const list = state.groups[currentMode] || [];
+      const target = list.find(g => g.id === groupId);
+      if (!target) return;
+      const ok = confirm(`Supprimer le grand point "${target.name}" ? (L'historique archivé est conservé.)`);
+      if (!ok) return;
+
+      state.groups[currentMode] = list.filter(g => g.id !== groupId);
+      saveState();
+      populateSelectors();
+      renderAll();
+    }
+
+    function addSubPoint(presetParentId = null) {
+      const parentSelect = document.getElementById("subParentSelect");
+      const input = document.getElementById("newSubName");
+      const parentId = presetParentId || parentSelect.value;
+      const subName = input.value.trim();
+
+      if (!parentId) return;
+      if (!subName) {
+        alert("Entre le nom du sous-point à ajouter.");
+        return;
+      }
+
+      const group = (state.groups[currentMode] || []).find(g => g.id === parentId);
+      if (!group) return;
+
+      group.subpoints = group.subpoints || [];
+      const already = group.subpoints.some(s => normalizeName(s) === normalizeName(subName));
+      if (!already) {
+        group.subpoints.push(subName);
+        saveState();
+        const selectVal = `sub:${group.id}::${subName}`;
+        populateSelectors(selectVal);
+        renderAll();
+      }
+      if (!presetParentId) {
+        input.value = "";
+      }
+    }
+
+    function deleteSubPoint(groupId, subName) {
+      const group = (state.groups[currentMode] || []).find(g => g.id === groupId);
+      if (!group) return;
+      const ok = confirm(`Supprimer le sous-point "${subName}" dans "${group.name}" ?`);
+      if (!ok) return;
+
+      group.subpoints = (group.subpoints || []).filter(s => s !== subName);
+      saveState();
+      populateSelectors();
+      renderAll();
+    }
+
+    function parseTargetValue(rawVal) {
+      const list = state.groups[currentMode] || [];
+      if (rawVal && rawVal.startsWith("sub:")) {
+        const rest = rawVal.slice(4);
+        const sepIdx = rest.indexOf("::");
+        const gId = rest.slice(0, sepIdx);
+        const subName = rest.slice(sepIdx + 2);
+        const grp = list.find(g => g.id === gId);
+        return {
+          groupId: gId,
+          groupName: grp ? grp.name : "Catégorie",
+          subpointName: subName,
+          displayLabel: `${grp ? grp.name : "Catégorie"} — ${subName}`
+        };
+      }
+      const gId = rawVal && rawVal.startsWith("maj:") ? rawVal.slice(4) : rawVal;
+      const grp = list.find(g => g.id === gId) || list[0];
+      return {
+        groupId: grp ? grp.id : "general",
+        groupName: grp ? grp.name : "Général",
+        subpointName: null,
+        displayLabel: grp ? grp.name : "Général"
+      };
+    }
+
     function addTransaction(override = null) {
       const amountVal = override ? override.amount : Number(document.getElementById("txAmount").value);
-      const categoryVal = override ? override.category : document.getElementById("txCategory").value;
+      const targetVal = override ? override.targetValue : document.getElementById("txTarget").value;
       const typeVal =
         currentMode === "maison"
           ? "expense"
           : override
           ? override.type
           : document.getElementById("txType").value;
-      const noteVal = override ? override.note : document.getElementById("txNote").value.trim();
-
-      if (!amountVal || amountVal <= 0) {
-        alert("Entre un montant valide en FCFA.");
-        return;
-      }
-
-      const now = new Date();
-      const tx = {
-        id: "tx_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
-        mode: currentMode,
-        type: typeVal,
-        category: categoryVal,
-        amount: Math.round(amountVal),
-        note: noteVal,
-        monthKey: getCurrentMonthKey(),
-        createdAt: now.toISOString()
-      };
-
-      state.transactions.unshift(tx);
-      state.pendingSync = state.pendingSync || [];
-      state.pendingSync.push(tx);
-      saveState();
-
-      if (!override) {
-        document.getElementById("txAmount").value = "";
-        document.getElementById("txNote").value = "";
-      }
-
-      updateNetBadge();
-      renderAll();
-      if (navigator.onLine && currentUser) {
-        syncNow();
-      }
-    }
-
-    function detectCategoryFromSpeech(text, mode) {
-      const t = text.toLowerCase();
-      const mapMaison = [
-        { keys: ["prépar", "cuisin", "maison", "marmite", "riz préparé"], cat: "Nourritures préparées par soi" },
-        { keys: ["achet", "marché", "pain", "beignet", "spaghetti", "nourriture"], cat: "Nourritures achetées" },
-        { keys: ["électricité", "courant", "sonabel", "cash power"], cat: "Électricité" },
-        { keys: ["eau", "onea", "bidon"], cat: "Eau" },
-        { keys: ["lessive", "savon", "omo"], cat: "Lessive" },
-        { keys: ["pressing", "repasse"], cat: "Pressing" }
-      ];
-      const mapSylva = [
-        { keys: ["essence", "carburant", "station"], cat: "Essence" },
-        { keys: ["parking", "gardien"], cat: "Parking" },
-        { keys: ["alcool", "bière", "vin", "boisson"], cat: "Alcool" },
-        { keys: ["unité", "méga", "forfait", "connexion", "credit", "crédit"], cat: "Unité / Méga" },
-        { keys: ["chaussure", "basket", "soulier"], cat: "Chaussures" },
-        { keys: ["chaussette"], cat: "Chaussettes" },
-        { keys: ["habit", "pull", "chemise", "pantalon", "tshirt", "tee-shirt", "vetement", "vêtement"], cat: "Habits / Pull" },
-        { keys: ["nourriture", "manger", "bouffe", "déjeuner", "dîner", "repas"], cat: "Nourriture" },
-        { keys: ["revenu", "reçu", "recu", "gagné", "gagne", "vente", "salaire", "entrée", "entree"], cat: "Revenus divers" }
-      ];
-
-      const list = mode === "maison" ? mapMaison : mapSylva;
-      for (const item of list) {
-        if (item.keys.some(k => t.includes(k))) {
-          if (!state.categories[mode].includes(item.cat)) {
-            state.categories[mode].push(item.cat);
-            saveState();
-            populateCategories();
-          }
-          return item.cat;
-        }
-      }
-      return state.categories[mode][0];
-    }
-
-    function startVoice() {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      const statusEl = document.getElementById("voiceStatus");
-      if (!SpeechRecognition) {
-        statusEl.textContent = "Reconnaissance vocale non supportée ici : saisis manuellement ci-dessous.";
-        return;
-      }
-      const rec = new SpeechRecognition();
-      rec.lang = "fr-FR";
-      rec.interimResults = false;
-      statusEl.textContent = "🎙️ Écoute en cours... dis le montant et la catégorie.";
-
-      rec.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        const cleaned = transcript.replace(/\s+/g, " ").trim();
-        const numMatch = cleaned.match(/(\d[\d\s.,]*)/);
-        const amount = numMatch ? Number(numMatch[1].replace(/[^\d]/g, "")) : 0;
-
-        let type = "expense";
-        if (
-          currentMode === "sylva" &&
-          /(revenu|reçu|recu|gagné|gagne|vente|salaire|entrée|entree)/i.test(cleaned)
-        ) {
-          type = "income";
-        }
-
-        const cat = detectCategoryFromSpeech(cleaned, currentMode);
-        document.getElementById("txAmount").value = amount || "";
-        document.getElementById("txCategory").value = cat;
-        if (currentMode === "sylva") {
-          document.getElementById("txType").value = type;
-          toggleTypeStyle();
-        }
-        document.getElementById("txNote").value = cleaned;
-
-        if (amount > 0) {
-          addTransaction({
-            amount,
-            category: cat,
-            type,
-            note: cleaned
-          });
-          statusEl.textContent = `✅ Enregistré : ${formatFCFA(amount)} (${cat}) — "${cleaned}"`;
-        } else {
-          statusEl.textContent = `Entendu : "${cleaned}" — précise le montant puis clique Enregistrer.`;
-        }
-      };
-
-      rec.onerror = () => {
-        statusEl.textContent = "Micro interrompu ou hors ligne : tu peux enregistrer manuellement juste en dessous.";
-      };
-
-      rec.start();
-    }
-
-    function renderDashboard() {
-      ensureDefaultCategories();
-      const monthKey = getCurrentMonthKey();
-      const monthTx = state.transactions.filter(
-        t => t.monthKey === monthKey && t.mode === currentMode
-      );
-
-      document.getElementById("catListTitle").textContent =
-        currentMode === "maison"
-          ? `Catégories Maison (${monthKey})`
-          : `Catégories Sylva (${monthKey})`;
-
-      const cats = state.categories[currentMode] || [];
-      let html = "";
-      let totalExpense = 0;
-      let totalIncome = 0;
-
-      cats.forEach(cat => {
-        const catTx = monthTx.filter(t => t.category === cat);
-        const exp = catTx.filter(t => t.type === "expense").reduce((s, x) => s + x.amount, 0);
-        const inc = catTx.filter(t => t.type === "income").reduce((s, x) => s + x.amount, 0);
-        totalExpense += exp;
-        totalIncome += inc;
-
-        let rightSide = `<span class="expense">-${formatFCFA(exp)}</span>`;
-        if (currentMode === "sylva") {
-          rightSide = `
-            <span class="income">+${formatFCFA(inc)}</span>
-            <span class="expense" style="margin-left:10px;">-${formatFCFA(exp)}</span>
-          `;
-        }
-
-        html += `
-          <div class="cat-item">
-            <span>${escapeHtml(cat)}</span>
-            <div>${rightSide}</div>
-          </div>
-        `;
-      });
-
-      document.getElementById("categoryTotals").innerHTML = html;
-
-      const summaryEl = document.getElementById("globalSummary");
-      if (currentMode === "maison") {
-        summaryEl.innerHTML = `
-          <div class="muted">SOMMATION TOTALE — DÉPENSES DE LA MAISON (${monthKey})</div>
-          <div class="expense" style="font-size:22px; margin-top:6px;">${formatFCFA(totalExpense)}</div>
-        `;
-      } else {
-        const net = totalIncome - totalExpense;
-        summaryEl.innerHTML = `
-          <div class="muted">SOMMATION GLOBALE — SYLVA (${monthKey})</div>
-          <div style="margin-top:8px; display:flex; justify-content:space-between;">
-            <span class="income">Revenus : +${formatFCFA(totalIncome)}</span>
-            <span class="expense">Dépenses : -${formatFCFA(totalExpense)}</span>
-          </div>
-          <div class="gold-txt" style="font-size:20px; margin-top:8px;">
-            Solde net : ${net >= 0 ? "+" : ""}${formatFCFA(net)}
-          </div>
-        `;
-      }
-    }
-
-    function renderHistory() {
-      const monthKey = getCurrentMonthKey();
-      const list = state.transactions.filter(t => t.monthKey === monthKey);
-      if (!list.length) {
-        document.getElementById("historyList").innerHTML =
-          `<div class="muted">Aucun enregistrement pour ce mois (${monthKey}).</div>`;
-        return;
-      }
-      document.getElementById("historyList").innerHTML = list
-        .map(t => {
-          const isInc = t.type === "income";
-          return `
-            <div class="tx-item">
-              <div style="display:flex; justify-content:space-between;">
-                <strong>[${t.mode === "maison" ? "Maison" : "Sylva"}] ${escapeHtml(t.category)}</strong>
-                <span class="${isInc ? "income" : "expense"}">${isInc ? "+" : "-"}${formatFCFA(t.amount)}</span>
-              </div>
-              <div class="muted">${formatDateTime(t.createdAt)}${t.note ? " • " + escapeHtml(t.note) : ""}</div>
-            </div>
-          `;
-        })
-        .join("");
-    }
-
-    function renderArchives() {
-      const months = [...new Set(state.transactions.map(t => t.monthKey))].sort().reverse();
-      if (!months.length) {
-        document.getElementById("archivesList").innerHTML =
-          `<div class="muted">Aucune archive disponible pour le moment.</div>`;
-        return;
-      }
-      document.getElementById("archivesList").innerHTML = months
-        .map(m => {
-          const txM = state.transactions.filter(t => t.monthKey === m);
-          const maisonExp = txM.filter(t => t.mode === "maison").reduce((s, x) => s + x.amount, 0);
-          const sylvaExp = txM
-            .filter(t => t.mode === "sylva" && t.type === "expense")
-            .reduce((s, x) => s + x.amount, 0);
-          const sylvaInc = txM
-            .filter(t => t.mode === "sylva" && t.type === "income")
-            .reduce((s, x) => s + x.amount, 0);
-
-          return `
-            <div class="cat-item" style="display:block;">
-              <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-                <strong class="gold-txt">Mois : ${m}</strong>
-                <span class="muted">${txM.length} opération(s)</span>
-              </div>
-              <div style="font-size:13px;">
-                Maison : <span class="expense">-${formatFCFA(maisonExp)}</span> •
-                Sylva Dépenses : <span class="expense">-${formatFCFA(sylvaExp)}</span> •
-                Sylva Revenus : <span class="income">+${formatFCFA(sylvaInc)}</span>
-              </div>
-            </div>
-          `;
-        })
-        .join("");
-    }
-
-    function renderCoach() {
-      const monthKey = getCurrentMonthKey();
-      const expenses = state.transactions.filter(
-        t => t.monthKey === monthKey && t.type === "expense"
-      );
-      if (!expenses.length) {
-        document.getElementById("coachContent").innerHTML =
-          `<div class="muted">Ajoute quelques dépenses ce mois-ci pour obtenir ton plan de réduction et d'épargne.</div>`;
-        return;
-      }
-
-      const byCat = {};
-      expenses.forEach(e => {
-        const key = `${e.mode === "maison" ? "Maison" : "Sylva"} - ${e.category}`;
-        byCat[key] = (byCat[key] || 0) + e.amount;
-      });
-
-      const sorted = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
-      const totalExp = expenses.reduce((s, x) => s + x.amount, 0);
-      const potentialSavings = Math.round(totalExp * 0.2);
-
-      let tipsHtml = sorted
-        .slice(0, 3)
-        .map(([cat, amt]) => {
-          const cut = Math.round(amt * 0.25);
-          return `
-            <div class="cat-item">
-              <div>
-                <strong>${escapeHtml(cat)}</strong>
-                <div class="muted">Dépensé : ${formatFCFA(amt)}</div>
-              </div>
-              <div class="income">Économie visée : -${formatFCFA(cut)}</div>
-            </div>
-          `;
-        })
-        .join("");
-
-      document.getElementById("coachContent").innerHTML = `
-        <div class="summary-box">
-          <div class="muted">POTENTIEL D'ÉPARGNE MENSUEL ESTIMÉ (-20 % ciblés)</div>
-          <div class="income" style="font-size:22px; margin-top:6px;">+${formatFCFA(potentialSavings)} / mois</div>
-          <div class="muted" style="margin-top:4px;">Sur un total de ${formatFCFA(totalExp)} dépensés (${monthKey}).</div>
-        </div>
-        <div class="muted" style="margin-bottom:8px;">Top postes à optimiser en fin de mois :</div>
-        ${tipsHtml}
-      `;
-    }
-
-    async function signInOrUp() {
-      const msg = document.getElementById("authMsg");
-      if (!sb) {
-        msg.textContent = "Supabase non initialisé.";
-        return;
-      }
-      const email = document.getElementById("authEmail").value.trim();
-      const password = document.getElementById("authPassword").value;
-      if (!email || !password) {
-        msg.textContent = "Entre ton email et ton mot de passe.";
-        return;
-      }
-      let res = await sb.auth.signInWithPassword({ email, password });
-      if (res.error) {
-        res = await sb.auth.signUp({ email, password });
-      }
-      if (res.error) {
-        msg.textContent = "Erreur : " + res.error.message;
-      } else {
-        currentUser = res.data.user;
-        msg.textContent = "Connecté : " + (currentUser ? currentUser.email : "Vérifie ta boîte mail si confirmation active.");
-        updateNetBadge();
-        await syncNow();
-      }
-    }
-
-    async function signOut() {
-      if (sb) await sb.auth.signOut();
-      currentUser = null;
-      updateNetBadge();
-      document.getElementById("authMsg").textContent = "Déconnecté du cloud (données locales conservées).";
-    }
-
-    async function syncNow() {
-      updateNetBadge();
-      if (!sb || !currentUser || !navigator.onLine) return;
-      const queue = state.pendingSync || [];
-      if (!queue.length) return;
-
-      const rows = queue.map(t => ({
-        user_id: currentUser.id,
-        mode: t.mode,
-        type: t.type,
-        category_name: t.category,
-        amount: t.amount,
-        note: t.note || "",
-        occurred_at: t.createdAt
-      }));
-
-      const { error } = await sb.from("transactions").insert(rows);
-      if (!error) {
-        state.pendingSync = [];
-        saveState();
-        updateNetBadge();
-      }
-    }
-
-    function renderAll() {
-      renderDashboard();
-      renderHistory();
-      renderArchives();
-      renderCoach();
-      updateNetBadge();
-    }
-
-    window.addEventListener("online", () => {
-      updateNetBadge();
-      syncNow();
-    });
-    window.addEventListener("offline", updateNetBadge);
-
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("sw.js").catch(() => {});
-    }
-
-    (async () => {
-      ensureDefaultCategories();
-      toggleTypeStyle();
-      populateCategories();
-      if (sb) {
-        const { data } = await sb.auth.getUser();
-        currentUser = data?.user || null;
-      }
-      renderAll();
-    })();
-  </script>
-</body>
-</html>
+      const noteVal = override ? override.note : document.getElementById("txN
