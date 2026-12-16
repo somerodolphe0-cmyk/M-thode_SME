@@ -130,15 +130,6 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .btn-mini-gold {
-      background: var(--gold-soft);
-      color: var(--gold);
-      border: 1px solid var(--border);
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
     .major-card {
       background: var(--card-2);
       border: 1px solid rgba(212, 175, 55, 0.35);
@@ -212,7 +203,7 @@
 <body>
   <div class="header">
     <div class="brand">MÉTHODE SME</div>
-    <div id="netBadge" class="badge">Vérification...</div>
+    <div id="netBadge" class="badge">Hors ligne • Local</div>
   </div>
 
   <div class="modes">
@@ -359,18 +350,22 @@
       ]
     };
 
-    const STORAGE_KEY = "methode_sme_v2_state";
+    const STORAGE_KEY = "methode_sme_v3_state";
     let currentMode = "maison";
     let currentTab = "dashboard";
     let sb = null;
     let currentUser = null;
 
-    if (
-      SUPABASE_URL.startsWith("https://") &&
-      SUPABASE_ANON_KEY.length > 10 &&
-      window.supabase
-    ) {
-      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    try {
+      if (
+        SUPABASE_URL.startsWith("https://") &&
+        SUPABASE_ANON_KEY.length > 10 &&
+        window.supabase
+      ) {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+    } catch (e) {
+      sb = null;
     }
 
     function getCurrentMonthKey() {
@@ -384,6 +379,7 @@
 
     function formatDateTime(iso) {
       const d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso || "");
       return d.toLocaleString("fr-FR", {
         day: "2-digit",
         month: "2-digit",
@@ -397,22 +393,6 @@
       return JSON.parse(JSON.stringify(DEFAULT_STRUCTURE));
     }
 
-    function loadState() {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        try {
-          return JSON.parse(raw);
-        } catch (e) {}
-      }
-      return {
-        groups: cloneDefaults(),
-        transactions: [],
-        pendingSync: []
-      };
-    }
-
-    let state = loadState();
-
     function normalizeName(str) {
       return String(str || "")
         .trim()
@@ -421,8 +401,60 @@
         .replace(/[\u0300-\u036f]/g, "");
     }
 
+    function ensureValidState(rawObj) {
+      const fallback = {
+        groups: cloneDefaults(),
+        transactions: [],
+        pendingSync: []
+      };
+      if (!rawObj || typeof rawObj !== "object") return fallback;
+
+      const groupsObj = rawObj.groups && typeof rawObj.groups === "object" ? rawObj.groups : {};
+      const maisonGroups =
+        Array.isArray(groupsObj.maison) && groupsObj.maison.length > 0
+          ? groupsObj.maison
+          : cloneDefaults().maison;
+      const sylvaGroups =
+        Array.isArray(groupsObj.sylva) && groupsObj.sylva.length > 0
+          ? groupsObj.sylva
+          : cloneDefaults().sylva;
+
+      return {
+        groups: {
+          maison: maisonGroups.map(g => ({
+            id: g.id || ("grp_" + Math.random().toString(36).slice(2, 7)),
+            name: g.name || "Catégorie",
+            isMajorGroup: Boolean(g.isMajorGroup),
+            subpoints: Array.isArray(g.subpoints) ? g.subpoints : []
+          })),
+          sylva: sylvaGroups.map(g => ({
+            id: g.id || ("grp_" + Math.random().toString(36).slice(2, 7)),
+            name: g.name || "Catégorie",
+            isMajorGroup: Boolean(g.isMajorGroup),
+            subpoints: Array.isArray(g.subpoints) ? g.subpoints : []
+          }))
+        },
+        transactions: Array.isArray(rawObj.transactions) ? rawObj.transactions : [],
+        pendingSync: Array.isArray(rawObj.pendingSync) ? rawObj.pendingSync : []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          return ensureValidState(JSON.parse(raw));
+        }
+      } catch (e) {}
+      return ensureValidState(null);
+    }
+
+    let state = loadState();
+
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
     }
 
     function updateNetBadge() {
@@ -439,19 +471,23 @@
         badge.textContent = currentUser ? "En ligne • Cloud OK" : "En ligne • Prêt";
         badge.style.color = "#22c55e";
       }
-      document.getElementById("syncStatusText").textContent =
-        `État réseau : ${online ? "Connecté" : "Hors ligne"} | Utilisateur : ${
+      const syncText = document.getElementById("syncStatusText");
+      if (syncText) {
+        syncText.textContent = `État réseau : ${online ? "Connecté" : "Hors ligne"} | Utilisateur : ${
           currentUser ? currentUser.email : "Mode local (non connecté)"
         } | En attente cloud : ${pending}`;
+      }
     }
 
     function setMode(mode) {
-      currentMode = mode;
-      document.getElementById("btnMaison").classList.toggle("active", mode === "maison");
-      document.getElementById("btnSylva").classList.toggle("active", mode === "sylva");
+      currentMode = mode === "sylva" ? "sylva" : "maison";
+      state = ensureValidState(state);
+
+      document.getElementById("btnMaison").classList.toggle("active", currentMode === "maison");
+      document.getElementById("btnSylva").classList.toggle("active", currentMode === "sylva");
 
       const typeSelect = document.getElementById("txType");
-      if (mode === "maison") {
+      if (currentMode === "maison") {
         typeSelect.value = "expense";
         typeSelect.disabled = true;
       } else {
@@ -467,13 +503,22 @@
       typeSelect.style.color = typeSelect.value === "income" ? "#22c55e" : "#ef4444";
     }
 
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function populateSelectors(selectedTargetValue = null) {
+      state = ensureValidState(state);
       const list = state.groups[currentMode] || [];
       const targetSelect = document.getElementById("txTarget");
       const parentSelect = document.getElementById("subParentSelect");
 
-      let targetOptions = [];
-      let parentOptions = [];
+      const targetOptions = [];
+      const parentOptions = [];
 
       list.forEach(g => {
         parentOptions.push(`<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`);
@@ -506,14 +551,6 @@
         document.getElementById(`view-${v}`).style.display = v === tab ? "block" : "none";
       });
       renderAll();
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
     }
 
     function addMajorPoint() {
@@ -550,10 +587,10 @@
       renderAll();
     }
 
-    function addSubPoint(presetParentId = null) {
+    function addSubPoint() {
       const parentSelect = document.getElementById("subParentSelect");
       const input = document.getElementById("newSubName");
-      const parentId = presetParentId || parentSelect.value;
+      const parentId = parentSelect.value;
       const subName = input.value.trim();
 
       if (!parentId) return;
@@ -574,9 +611,7 @@
         populateSelectors(selectVal);
         renderAll();
       }
-      if (!presetParentId) {
-        input.value = "";
-      }
+      input.value = "";
     }
 
     function deleteSubPoint(groupId, subName) {
@@ -587,42 +622,4 @@
 
       group.subpoints = (group.subpoints || []).filter(s => s !== subName);
       saveState();
-      populateSelectors();
-      renderAll();
-    }
-
-    function parseTargetValue(rawVal) {
-      const list = state.groups[currentMode] || [];
-      if (rawVal && rawVal.startsWith("sub:")) {
-        const rest = rawVal.slice(4);
-        const sepIdx = rest.indexOf("::");
-        const gId = rest.slice(0, sepIdx);
-        const subName = rest.slice(sepIdx + 2);
-        const grp = list.find(g => g.id === gId);
-        return {
-          groupId: gId,
-          groupName: grp ? grp.name : "Catégorie",
-          subpointName: subName,
-          displayLabel: `${grp ? grp.name : "Catégorie"} — ${subName}`
-        };
-      }
-      const gId = rawVal && rawVal.startsWith("maj:") ? rawVal.slice(4) : rawVal;
-      const grp = list.find(g => g.id === gId) || list[0];
-      return {
-        groupId: grp ? grp.id : "general",
-        groupName: grp ? grp.name : "Général",
-        subpointName: null,
-        displayLabel: grp ? grp.name : "Général"
-      };
-    }
-
-    function addTransaction(override = null) {
-      const amountVal = override ? override.amount : Number(document.getElementById("txAmount").value);
-      const targetVal = override ? override.targetValue : document.getElementById("txTarget").value;
-      const typeVal =
-        currentMode === "maison"
-          ? "expense"
-          : override
-          ? override.type
-          : document.getElementById("txType").value;
-      const noteVal = override ? override.note : document.getElementById("txN
+      populateSelect
