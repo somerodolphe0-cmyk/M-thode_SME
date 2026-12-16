@@ -315,43 +315,88 @@
         {
           id: "maj_electricite",
           name: "Électricité",
-          isMajorGroup: false,
-          subpoints: []
+          isMajorGroup: true,
+          subpoints: ["Facture / Recharge"]
         },
         {
           id: "maj_eau",
           name: "Eau",
-          isMajorGroup: false,
-          subpoints: []
+          isMajorGroup: true,
+          subpoints: ["Facture / Bidon"]
         },
         {
           id: "maj_lessive",
           name: "Lessive",
-          isMajorGroup: false,
-          subpoints: []
+          isMajorGroup: true,
+          subpoints: ["Savon / Détergent"]
         },
         {
           id: "maj_pressing",
           name: "Pressing",
-          isMajorGroup: false,
-          subpoints: []
+          isMajorGroup: true,
+          subpoints: ["Lavage / Repassage"]
         }
       ],
       sylva: [
-        { id: "syl_essence", name: "Essence", isMajorGroup: false, subpoints: [] },
-        { id: "syl_nourriture", name: "Nourriture", isMajorGroup: false, subpoints: [] },
-        { id: "syl_parking", name: "Parking", isMajorGroup: false, subpoints: [] },
-        { id: "syl_alcool", name: "Alcool", isMajorGroup: false, subpoints: [] },
-        { id: "syl_unite_mega", name: "Unité / Méga", isMajorGroup: false, subpoints: [] },
-        { id: "syl_chaussures", name: "Chaussures", isMajorGroup: false, subpoints: [] },
-        { id: "syl_chaussettes", name: "Chaussettes", isMajorGroup: false, subpoints: [] },
-        { id: "syl_habits_pull", name: "Habits / Pull", isMajorGroup: false, subpoints: [] },
-        { id: "syl_revenus_divers", name: "Revenus divers", isMajorGroup: false, subpoints: [] }
+        {
+          id: "syl_essence",
+          name: "Essence",
+          isMajorGroup: true,
+          subpoints: ["Carburant moto / voiture"]
+        },
+        {
+          id: "syl_nourriture",
+          name: "Nourriture",
+          isMajorGroup: true,
+          subpoints: ["Repas / Encas"]
+        },
+        {
+          id: "syl_parking",
+          name: "Parking",
+          isMajorGroup: true,
+          subpoints: ["Stationnement / Gardien"]
+        },
+        {
+          id: "syl_alcool",
+          name: "Alcool",
+          isMajorGroup: true,
+          subpoints: ["Boissons"]
+        },
+        {
+          id: "syl_unite_mega",
+          name: "Unité / Méga",
+          isMajorGroup: true,
+          subpoints: ["Crédit / Forfait data"]
+        },
+        {
+          id: "syl_chaussures",
+          name: "Chaussures",
+          isMajorGroup: true,
+          subpoints: ["Paire / Entretien"]
+        },
+        {
+          id: "syl_chaussettes",
+          name: "Chaussettes",
+          isMajorGroup: true,
+          subpoints: ["Achat chaussettes"]
+        },
+        {
+          id: "syl_habits_pull",
+          name: "Habits / Pull",
+          isMajorGroup: true,
+          subpoints: ["Vêtements / Pull"]
+        },
+        {
+          id: "syl_revenus_divers",
+          name: "Revenus divers",
+          isMajorGroup: true,
+          subpoints: ["Entrées / Gains"]
+        }
       ]
     };
 
-    const STORAGE_KEY = "methode_sme_v4_state";
-    const LEGACY_KEYS = ["methode_sme_v3_state", "methode_sme_v2_state"];
+    const STORAGE_KEY = "methode_sme_v5_state";
+    const LEGACY_KEYS = ["methode_sme_v4_state", "methode_sme_v3_state", "methode_sme_v2_state"];
 
     let currentMode = "maison";
     let currentTab = "dashboard";
@@ -403,8 +448,8 @@
         .replace(/[\u0300-\u036f]/g, "");
     }
 
-    function mergeModeGroups(savedGroups, defaultGroups) {
-      const base = cloneDefaults()[defaultGroups === DEFAULT_STRUCTURE.sylva ? "sylva" : "maison"];
+    function mergeModeGroups(savedGroups, modeKey) {
+      const base = cloneDefaults()[modeKey];
       if (!Array.isArray(savedGroups) || savedGroups.length === 0) {
         return base;
       }
@@ -414,7 +459,7 @@
           d => d.id === g.id || normalizeName(d.name) === normalizeName(g.name)
         );
         const savedSubs = Array.isArray(g.subpoints) ? [...g.subpoints] : [];
-        if (matchDef && Array.isArray(matchDef.subpoints)) {
+        if (savedSubs.length === 0 && matchDef && Array.isArray(matchDef.subpoints)) {
           matchDef.subpoints.forEach(defSub => {
             if (!savedSubs.some(s => normalizeName(s) === normalizeName(defSub))) {
               savedSubs.push(defSub);
@@ -424,7 +469,7 @@
         return {
           id: g.id || (matchDef ? matchDef.id : "grp_" + Math.random().toString(36).slice(2, 7)),
           name: g.name || (matchDef ? matchDef.name : "Catégorie"),
-          isMajorGroup: Boolean(g.isMajorGroup || (matchDef && matchDef.isMajorGroup)),
+          isMajorGroup: true,
           subpoints: savedSubs
         };
       });
@@ -452,8 +497,8 @@
       const groupsObj = rawObj.groups && typeof rawObj.groups === "object" ? rawObj.groups : {};
       return {
         groups: {
-          maison: mergeModeGroups(groupsObj.maison, DEFAULT_STRUCTURE.maison),
-          sylva: mergeModeGroups(groupsObj.sylva, DEFAULT_STRUCTURE.sylva)
+          maison: mergeModeGroups(groupsObj.maison, "maison"),
+          sylva: mergeModeGroups(groupsObj.sylva, "sylva")
         },
         transactions: Array.isArray(rawObj.transactions) ? rawObj.transactions : [],
         pendingSync: Array.isArray(rawObj.pendingSync) ? rawObj.pendingSync : []
@@ -564,7 +609,7 @@
           });
         } else {
           const val = `maj:${g.id}`;
-          targetOptions.push(`<option value="${escapeHtml(val)}">${escapeHtml(g.name)}</option>`);
+          targetOptions.push(`<option value="${escapeHtml(val)}">${escapeHtml(g.name)} (Direct)</option>`);
         }
       });
 
@@ -594,33 +639,13 @@
       const list = state.groups[currentMode] || [];
       const exists = list.some(g => normalizeName(g.name) === normalizeName(name));
       if (!exists) {
+        const newId = "maj_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
         list.push({
-          id: "maj_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          id: newId,
           name,
-          isMajorGroup: false,
+          isMajorGroup: true,
           subpoints: []
         });
         saveState();
-        populateSelectors();
-        renderAll();
-      }
-      input.value = "";
-    }
-
-    function deleteMajorPoint(groupId) {
-      const list = state.groups[currentMode] || [];
-      const target = list.find(g => g.id === groupId);
-      if (!target) return;
-      const ok = confirm(`Supprimer le grand point "${target.name}" ? (L'historique archivé est conservé.)`);
-      if (!ok) return;
-
-      state.groups[currentMode] = list.filter(g => g.id !== groupId);
-      saveState();
-      populateSelectors();
-      renderAll();
-    }
-
-    function addSubPoint() {
-      const parentSelect = document.getElementById("subParentSelect");
-      const input = document.getElementById("newSubName");
-      const 
+        populateSelectors(`maj:${newId}`);
+        const parentSelect = document.getElementById("subParentSe
