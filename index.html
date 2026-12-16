@@ -350,7 +350,9 @@
       ]
     };
 
-    const STORAGE_KEY = "methode_sme_v3_state";
+    const STORAGE_KEY = "methode_sme_v4_state";
+    const LEGACY_KEYS = ["methode_sme_v3_state", "methode_sme_v2_state"];
+
     let currentMode = "maison";
     let currentTab = "dashboard";
     let sb = null;
@@ -401,6 +403,44 @@
         .replace(/[\u0300-\u036f]/g, "");
     }
 
+    function mergeModeGroups(savedGroups, defaultGroups) {
+      const base = cloneDefaults()[defaultGroups === DEFAULT_STRUCTURE.sylva ? "sylva" : "maison"];
+      if (!Array.isArray(savedGroups) || savedGroups.length === 0) {
+        return base;
+      }
+
+      const merged = savedGroups.map(g => {
+        const matchDef = base.find(
+          d => d.id === g.id || normalizeName(d.name) === normalizeName(g.name)
+        );
+        const savedSubs = Array.isArray(g.subpoints) ? [...g.subpoints] : [];
+        if (matchDef && Array.isArray(matchDef.subpoints)) {
+          matchDef.subpoints.forEach(defSub => {
+            if (!savedSubs.some(s => normalizeName(s) === normalizeName(defSub))) {
+              savedSubs.push(defSub);
+            }
+          });
+        }
+        return {
+          id: g.id || (matchDef ? matchDef.id : "grp_" + Math.random().toString(36).slice(2, 7)),
+          name: g.name || (matchDef ? matchDef.name : "Catégorie"),
+          isMajorGroup: Boolean(g.isMajorGroup || (matchDef && matchDef.isMajorGroup)),
+          subpoints: savedSubs
+        };
+      });
+
+      base.forEach(defGrp => {
+        const alreadyPresent = merged.some(
+          m => m.id === defGrp.id || normalizeName(m.name) === normalizeName(defGrp.name)
+        );
+        if (!alreadyPresent) {
+          merged.push(defGrp);
+        }
+      });
+
+      return merged;
+    }
+
     function ensureValidState(rawObj) {
       const fallback = {
         groups: cloneDefaults(),
@@ -410,29 +450,10 @@
       if (!rawObj || typeof rawObj !== "object") return fallback;
 
       const groupsObj = rawObj.groups && typeof rawObj.groups === "object" ? rawObj.groups : {};
-      const maisonGroups =
-        Array.isArray(groupsObj.maison) && groupsObj.maison.length > 0
-          ? groupsObj.maison
-          : cloneDefaults().maison;
-      const sylvaGroups =
-        Array.isArray(groupsObj.sylva) && groupsObj.sylva.length > 0
-          ? groupsObj.sylva
-          : cloneDefaults().sylva;
-
       return {
         groups: {
-          maison: maisonGroups.map(g => ({
-            id: g.id || ("grp_" + Math.random().toString(36).slice(2, 7)),
-            name: g.name || "Catégorie",
-            isMajorGroup: Boolean(g.isMajorGroup),
-            subpoints: Array.isArray(g.subpoints) ? g.subpoints : []
-          })),
-          sylva: sylvaGroups.map(g => ({
-            id: g.id || ("grp_" + Math.random().toString(36).slice(2, 7)),
-            name: g.name || "Catégorie",
-            isMajorGroup: Boolean(g.isMajorGroup),
-            subpoints: Array.isArray(g.subpoints) ? g.subpoints : []
-          }))
+          maison: mergeModeGroups(groupsObj.maison, DEFAULT_STRUCTURE.maison),
+          sylva: mergeModeGroups(groupsObj.sylva, DEFAULT_STRUCTURE.sylva)
         },
         transactions: Array.isArray(rawObj.transactions) ? rawObj.transactions : [],
         pendingSync: Array.isArray(rawObj.pendingSync) ? rawObj.pendingSync : []
@@ -441,11 +462,23 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          return ensureValidState(JSON.parse(raw));
+        const currentRaw = localStorage.getItem(STORAGE_KEY);
+        if (currentRaw) {
+          return ensureValidState(JSON.parse(currentRaw));
         }
       } catch (e) {}
+
+      for (const oldKey of LEGACY_KEYS) {
+        try {
+          const oldRaw = localStorage.getItem(oldKey);
+          if (oldRaw) {
+            const migrated = ensureValidState(JSON.parse(oldRaw));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+            return migrated;
+          }
+        } catch (e) {}
+      }
+
       return ensureValidState(null);
     }
 
@@ -590,36 +623,4 @@
     function addSubPoint() {
       const parentSelect = document.getElementById("subParentSelect");
       const input = document.getElementById("newSubName");
-      const parentId = parentSelect.value;
-      const subName = input.value.trim();
-
-      if (!parentId) return;
-      if (!subName) {
-        alert("Entre le nom du sous-point à ajouter.");
-        return;
-      }
-
-      const group = (state.groups[currentMode] || []).find(g => g.id === parentId);
-      if (!group) return;
-
-      group.subpoints = group.subpoints || [];
-      const already = group.subpoints.some(s => normalizeName(s) === normalizeName(subName));
-      if (!already) {
-        group.subpoints.push(subName);
-        saveState();
-        const selectVal = `sub:${group.id}::${subName}`;
-        populateSelectors(selectVal);
-        renderAll();
-      }
-      input.value = "";
-    }
-
-    function deleteSubPoint(groupId, subName) {
-      const group = (state.groups[currentMode] || []).find(g => g.id === groupId);
-      if (!group) return;
-      const ok = confirm(`Supprimer le sous-point "${subName}" dans "${group.name}" ?`);
-      if (!ok) return;
-
-      group.subpoints = (group.subpoints || []).filter(s => s !== subName);
-      saveState();
-      populateSelect
+      const 
