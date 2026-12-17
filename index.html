@@ -2,650 +2,292 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#08080a" />
   <title>Méthode SME</title>
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0b0d10" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    :root {
-      --bg: #0b0d10;
-      --card: #141820;
-      --card-2: #1b202b;
-      --gold: #d4af37;
-      --gold-soft: rgba(212, 175, 55, 0.16);
-      --text: #f5f6f8;
-      --muted: #9aa3b2;
-      --red: #ef4444;
-      --green: #22c55e;
-      --border: rgba(212, 175, 55, 0.24);
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      padding: 16px 14px 95px;
-    }
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
-      margin-bottom: 14px;
-      gap: 8px;
-    }
-    .brand { font-size: 20px; font-weight: 800; color: var(--gold); letter-spacing: 0.5px; }
-    .badge {
-      font-size: 11px;
-      padding: 5px 9px;
-      border-radius: 999px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      color: var(--gold);
-      white-space: nowrap;
-    }
-    .modes {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .mode-btn {
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .mode-btn.active {
-      background: var(--gold);
-      color: #0b0d10;
-      border-color: var(--gold);
-    }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
-    .tab-btn {
-      padding: 8px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      color: var(--gold);
-      background: var(--gold-soft);
-      border-color: var(--gold);
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-    .card h3 { margin: 0 0 10px; font-size: 15px; color: var(--gold); }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-    input, select, button {
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.12);
-      background: var(--card-2);
-      color: var(--text);
-      padding: 10px 12px;
-      font-size: 14px;
-    }
-    input, select { flex: 1; min-width: 120px; }
-    .btn-gold {
-      background: var(--gold);
-      color: #0b0d10;
-      font-weight: 700;
-      border: none;
-      cursor: pointer;
-    }
-    .btn-voice {
-      background: #241e0d;
-      color: var(--gold);
-      border: 1px solid var(--gold);
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-del {
-      background: rgba(239, 68, 68, 0.14);
-      color: var(--red);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      padding: 5px 9px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .major-card {
-      background: var(--card-2);
-      border: 1px solid rgba(212, 175, 55, 0.35);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-    .major-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-    }
-    .major-title {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--gold);
-    }
-    .sub-list {
-      margin-top: 8px;
-      padding-left: 10px;
-      border-left: 2px solid rgba(212, 175, 55, 0.35);
-    }
-    .sub-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 8px;
-      border-radius: 8px;
-      background: rgba(11, 13, 16, 0.55);
-      margin-bottom: 6px;
-      font-size: 13px;
-    }
-    .cat-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--card-2);
-      margin-bottom: 8px;
-    }
-    .expense { color: var(--red); font-weight: 700; }
-    .income { color: var(--green); font-weight: 700; }
-    .gold-txt { color: var(--gold); font-weight: 800; }
-    .summary-box {
-      background: linear-gradient(135deg, #1b170b, #141820);
-      border: 1px solid var(--gold);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-    .tx-item {
-      padding: 10px 0;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-      font-size: 13px;
-    }
-    .tx-item:last-child { border-bottom: none; }
-    .muted { color: var(--muted); font-size: 12px; }
-    .auth-box {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 8px;
-    }
-  </style>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <div class="header">
-    <div class="brand">MÉTHODE SME</div>
-    <div id="netBadge" class="badge">Hors ligne • Local</div>
-  </div>
-
-  <div class="modes">
-    <button id="btnMaison" class="mode-btn active" onclick="setMode('maison')">🏠 Maison</button>
-    <button id="btnSylva" class="mode-btn" onclick="setMode('sylva')">⚡ Dépenses de Sylva</button>
-  </div>
-
-  <div class="tabs">
-    <button class="tab-btn active" onclick="setTab('dashboard', this)">Suivi du mois</button>
-    <button class="tab-btn" onclick="setTab('history', this)">Historique</button>
-    <button class="tab-btn" onclick="setTab('archives', this)">Archives</button>
-    <button class="tab-btn" onclick="setTab('coach', this)">Coach Épargne</button>
-    <button class="tab-btn" onclick="setTab('account', this)">Compte & Cloud</button>
-  </div>
-
-  <div id="view-dashboard">
-    <div class="card">
-      <h3>🎤 Enregistrement oral ou manuel</h3>
-      <div class="row">
-        <button class="btn-voice" onclick="startVoice()">🎙️ Parler (ex: 500 tomate ou 5000 essence)</button>
-        <select id="txType" onchange="toggleTypeStyle()">
-          <option value="expense">Dépense (Rouge)</option>
-          <option value="income">Revenu (Vert)</option>
-        </select>
-      </div>
-      <div class="row">
-        <select id="txTarget"></select>
-        <input id="txAmount" type="number" placeholder="Montant (FCFA)" />
-      </div>
-      <div class="row">
-        <input id="txNote" type="text" placeholder="Note / libellé (optionnel)" />
-        <button class="btn-gold" onclick="addTransaction()">Enregistrer</button>
-      </div>
-      <div id="voiceStatus" class="muted">Horodatage automatique activé (date + heure exactes).</div>
-    </div>
-
-    <div class="card">
-      <h3>➕ Gérer les grands points et sous-points</h3>
-      <div class="row">
-        <input id="newMajorName" type="text" placeholder="Nouveau grand point..." />
-        <button class="btn-gold" onclick="addMajorPoint()">+ Grand point</button>
-      </div>
-      <div class="row">
-        <select id="subParentSelect"></select>
-        <input id="newSubName" type="text" placeholder="Nouveau sous-point..." />
-        <button class="btn-gold" onclick="addSubPoint()">+ Sous-point</button>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">SME</div>
+      <div class="brand-text">
+        <div class="brand-title-row">
+          <div class="brand-title">Méthode SME</div>
+          <span id="statusPill" class="status-pill">En ligne</span>
+        </div>
+        <div id="cycleSubtitle" class="cycle-subtitle">Cycle en cours</div>
       </div>
     </div>
-
-    <div class="card">
-      <h3 id="catListTitle">Structure du mois (FCFA)</h3>
-      <div id="categoryTotals"></div>
+    <div class="topbar-actions">
+      <button id="bellBtn" class="btn-icon" title="Rappels">🔔</button>
+      <button id="addTopBtn" class="btn-primary">+ Ajouter</button>
     </div>
+  </header>
 
-    <div id="globalSummary" class="summary-box"></div>
-  </div>
+  <main class="container">
+    <!-- Onglet Maison -->
+    <section id="tab-maison" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-kicker">Méthode SME</div>
+            <h2 class="card-title">Dépenses de la maison</h2>
+            <p class="card-sub">Grands points & sous-points du foyer</p>
+          </div>
+          <div class="total-block">
+            <div class="total-label">Total section</div>
+            <div id="totalMaisonHeader" class="total-value">0 FCFA</div>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="openGrandPointModal('maison')">+ Grand point</button>
+      </div>
+      <div id="maisonCategories"></div>
+      <div class="card">
+        <div class="history-header">
+          <h3 id="historyMaisonTitle">Historique du mois (0)</h3>
+          <button class="btn-dark" onclick="startVoiceDictation('maison')">Dicter</button>
+        </div>
+        <div id="historyMaisonList" class="history-list"></div>
+      </div>
+    </section>
 
-  <div id="view-history" class="card" style="display:none;">
-    <h3>🕒 Enregistrements horodatés (Mois en cours)</h3>
-    <div id="historyList"></div>
-  </div>
+    <!-- Onglet Sylva -->
+    <section id="tab-sylva" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-kicker">Méthode SME</div>
+            <h2 class="card-title">Dépenses de Sylva</h2>
+            <p class="card-sub">École, hors école & sous-points</p>
+          </div>
+          <div class="total-block">
+            <div class="total-label">Total section</div>
+            <div id="totalSylvaHeader" class="total-value">0 FCFA</div>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="openGrandPointModal('sylva')">+ Grand point</button>
+      </div>
+      <div id="sylvaCategories"></div>
+      <div class="card">
+        <div class="history-header">
+          <h3 id="historySylvaTitle">Historique du mois (0)</h3>
+          <button class="btn-dark" onclick="startVoiceDictation('sylva')">Dicter</button>
+        </div>
+        <div id="historySylvaList" class="history-list"></div>
+      </div>
+    </section>
 
-  <div id="view-archives" class="card" style="display:none;">
-    <h3>🗂️ Archives mensuelles (Rien n'est supprimé)</h3>
-    <div class="muted" style="margin-bottom:10px;">
-      Tous les mois précédents restent conservés ici avec leurs totaux.
+    <!-- Onglet Épargne -->
+    <section id="tab-epargne" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-kicker">Optimisation & Épargne</div>
+            <h2 class="card-title">Minimiser mes dépenses</h2>
+            <p class="card-sub">Simulez une réduction sur vos dépenses actuelles.</p>
+          </div>
+          <span id="minPercentBadge" class="badge-yellow">-25%</span>
+        </div>
+        <label for="minSlider">Pourcentage de minimisation : <strong id="minPercentText">25%</strong></label>
+        <input id="minSlider" type="range" min="0" max="80" step="5" value="25" />
+        <div class="sim-box">
+          <div id="simLabel" class="card-sub">Épargne supplémentaire simulée (-25%)</div>
+          <div id="simSaving" class="sim-value">+0 FCFA</div>
+          <div id="simCompare" class="card-sub">Dépenses actuelles : 0 FCFA → Dépenses optimisées : 0 FCFA</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Plafonds par grand point</h3>
+          <span id="totalPlafondGain" class="badge-green">Gain plafonds : +0 FCFA</span>
+        </div>
+        <div id="plafondsContainer"></div>
+      </div>
+    </section>
+
+    <!-- Onglet Mois & Rappel -->
+    <section id="tab-mois" class="tab-panel">
+      <div class="card">
+        <div class="card-kicker">Durée d'1 mois renouvelable</div>
+        <h2 id="cycleCardTitle" class="card-title">Cycle : Décembre 2026</h2>
+        <p id="cycleCardDesc" class="card-sub">À chaque renouvellement, les anciennes dépenses sont supprimées sans archivage.</p>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="card-sub">Dépenses du mois</div>
+            <div id="cycleCount" class="value">0 entrée(s)</div>
+          </div>
+          <div class="stat-box">
+            <div class="card-sub">Cumul du cycle</div>
+            <div id="cycleTotal" class="value">0 FCFA</div>
+          </div>
+        </div>
+        <button id="resetCycleBtn" class="btn-danger-full">Renouveler le mois maintenant (effacer sans archiver)</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-kicker">Rappel quotidien</div>
+            <h2 class="card-title">Enregistrement au jour le jour</h2>
+            <p class="card-sub">Activez le rappel chaque jour (ex. 09:00, 20:00).</p>
+          </div>
+          <span class="badge-yellow">Activé</span>
+        </div>
+        <div id="reminderChips" class="chip-row"></div>
+        <div class="inline-form">
+          <input id="newReminderTime" type="time" value="20:00" />
+          <button id="addReminderBtn" class="btn-primary">+ Ajouter</button>
+        </div>
+        <div class="btn-row">
+          <button id="enableNotifBtn" class="btn-dark">Autoriser notifications</button>
+          <button id="toggleSoundBtn" class="btn-dark">Son : Activé</button>
+          <button id="testReminderBtn" class="btn-dark">Tester rappel</button>
+        </div>
+        <div style="margin-top: 12px;">
+          <div class="card-sub"><strong>Historique des rappels</strong></div>
+          <div id="reminderLog" class="empty-state">Aucun rappel déclenché pour le moment.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Structure Maison & Sylva</h3>
+            <p class="card-sub">Restaurer les grands points et sous-points par défaut.</p>
+          </div>
+          <button id="restoreDefaultsBtn" class="btn-outline-yellow">Restaurer</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Barre récapitulative flottante -->
+  <div class="summary-bar">
+    <div>
+      <div class="summary-total-label">TOTAL DES GRANDS POINTS</div>
+      <div id="barTotal" class="summary-total-value">0 FCFA</div>
     </div>
-    <div id="archivesList"></div>
-  </div>
-
-  <div id="view-coach" class="card" style="display:none;">
-    <h3>💡 Solution fin de mois : réduire & épargner</h3>
-    <div id="coachContent"></div>
-  </div>
-
-  <div id="view-account" class="card" style="display:none;">
-    <h3>☁️ Connexion & Synchronisation Supabase</h3>
-    <div id="syncStatusText" class="muted" style="margin-bottom:10px;"></div>
-    <div class="row">
-      <input id="authEmail" type="email" placeholder="Ton adresse email" />
-      <input id="authPassword" type="password" placeholder="Mot de passe" />
+    <div class="summary-split">
+      <div>Maison : <strong id="barMaison">0 FCFA</strong></div>
+      <div>Sylva : <strong id="barSylva">0 FCFA</strong></div>
     </div>
-    <div class="row">
-      <button class="btn-gold" onclick="signInOrUp()">Connexion / Inscription</button>
-      <button onclick="syncNow()">Synchroniser maintenant</button>
-      <button onclick="signOut()">Déconnexion</button>
-    </div>
-    <div id="authMsg" class="auth-box"></div>
+    <button id="micBtn" class="btn-mic" title="Dicter une dépense">🎤</button>
   </div>
 
+  <!-- Navigation basse -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="maison"><span class="nav-icon">🏠</span>Maison</button>
+    <button class="nav-btn" data-tab="sylva"><span class="nav-icon">👤</span>Sylva</button>
+    <button class="nav-btn" data-tab="epargne"><span class="nav-icon">💰</span>Épargne</button>
+    <button class="nav-btn" data-tab="mois"><span class="nav-icon">📅</span>Mois & Rappel</button>
+  </nav>
+
+  <!-- Modale Nouvelle dépense -->
+  <div id="expenseModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-header">
+        <div>
+          <div class="card-kicker">Enregistrement manuel</div>
+          <h3 class="card-title">Nouvelle dépense</h3>
+        </div>
+        <button class="btn-icon" onclick="closeModal('expenseModal')">×</button>
+      </div>
+      <form id="expenseForm">
+        <div class="field">
+          <label for="expAmount">Montant (FCFA)</label>
+          <input id="expAmount" type="number" min="1" placeholder="Ex. 1500" required />
+        </div>
+        <div class="quick-amounts">
+          <button type="button" class="quick-pill" data-add="500">+500</button>
+          <button type="button" class="quick-pill" data-add="1000">+1000</button>
+          <button type="button" class="quick-pill" data-add="1500">+1500</button>
+          <button type="button" class="quick-pill" data-add="2500">+2500</button>
+          <button type="button" class="quick-pill" data-add="5000">+5000</button>
+        </div>
+        <div class="field">
+          <label for="expSection">Section</label>
+          <select id="expSection">
+            <option value="maison">Dépenses de la maison</option>
+            <option value="sylva">Dépenses de Sylva</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="expCategory">Grand point</label>
+          <select id="expCategory"></select>
+        </div>
+        <div class="field">
+          <label for="expSubcategory">Sous-point</label>
+          <select id="expSubcategory"></select>
+        </div>
+        <div class="field">
+          <label for="expDate">Date et heure</label>
+          <input id="expDate" type="datetime-local" required />
+        </div>
+        <div class="field">
+          <label for="expNote">Note / Détail (optionnel)</label>
+          <input id="expNote" type="text" placeholder="Ex. Achat tomates marché..." />
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; padding:12px;">Enregistrer la dépense</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale Nouveau grand point -->
+  <div id="grandPointModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Nouveau grand point</h3>
+          <p id="gpSectionLabel" class="card-sub">Section : Dépenses de la maison</p>
+        </div>
+        <button class="btn-icon" onclick="closeModal('grandPointModal')">×</button>
+      </div>
+      <form id="grandPointForm">
+        <div class="field">
+          <label for="gpName">Nom du grand point</label>
+          <input id="gpName" type="text" placeholder="Ex. Nourriture préparée, École..." required />
+        </div>
+        <div class="field">
+          <label for="gpFirstSub">Premier sous-point (optionnel)</label>
+          <input id="gpFirstSub" type="text" placeholder="Ex. Haricots, Parking..." />
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; padding:12px;">Enregistrer</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale Nouveau sous-point -->
+  <div id="subPointModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Nouveau sous-point</h3>
+          <p id="spGrandLabel" class="card-sub">Grand point :</p>
+        </div>
+        <button class="btn-icon" onclick="closeModal('subPointModal')">×</button>
+      </div>
+      <form id="subPointForm">
+        <div class="field">
+          <label for="spName">Nom du sous-point</label>
+          <input id="spName" type="text" placeholder="Ex. Oignons, Tomates, Parking..." required />
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; padding:12px;">Ajouter le sous-point</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase.js"></script>
+  <script src="./app.js"></script>
   <script>
-    const SUPABASE_URL = "https://ednbghubjpmnxwuezdan.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_CAJxZ43_wqraVmooOtE5Ig_C93p9YuU";
-
-    const DEFAULT_STRUCTURE = {
-      maison: [
-        {
-          id: "maj_nourriture_preparee",
-          name: "Nourriture préparée",
-          isMajorGroup: true,
-          subpoints: ["Tomate", "Oignon", "Sel", "Pâte de tomate"]
-        },
-        {
-          id: "maj_nourriture_achetee",
-          name: "Nourriture achetée",
-          isMajorGroup: true,
-          subpoints: ["Haricots", "Riz gras"]
-        },
-        {
-          id: "maj_electricite",
-          name: "Électricité",
-          isMajorGroup: true,
-          subpoints: ["Facture / Recharge"]
-        },
-        {
-          id: "maj_eau",
-          name: "Eau",
-          isMajorGroup: true,
-          subpoints: ["Facture / Bidon"]
-        },
-        {
-          id: "maj_lessive",
-          name: "Lessive",
-          isMajorGroup: true,
-          subpoints: ["Savon / Détergent"]
-        },
-        {
-          id: "maj_pressing",
-          name: "Pressing",
-          isMajorGroup: true,
-          subpoints: ["Lavage / Repassage"]
-        }
-      ],
-      sylva: [
-        {
-          id: "syl_essence",
-          name: "Essence",
-          isMajorGroup: true,
-          subpoints: ["Carburant moto / voiture"]
-        },
-        {
-          id: "syl_nourriture",
-          name: "Nourriture",
-          isMajorGroup: true,
-          subpoints: ["Repas / Encas"]
-        },
-        {
-          id: "syl_parking",
-          name: "Parking",
-          isMajorGroup: true,
-          subpoints: ["Stationnement / Gardien"]
-        },
-        {
-          id: "syl_alcool",
-          name: "Alcool",
-          isMajorGroup: true,
-          subpoints: ["Boissons"]
-        },
-        {
-          id: "syl_unite_mega",
-          name: "Unité / Méga",
-          isMajorGroup: true,
-          subpoints: ["Crédit / Forfait data"]
-        },
-        {
-          id: "syl_chaussures",
-          name: "Chaussures",
-          isMajorGroup: true,
-          subpoints: ["Paire / Entretien"]
-        },
-        {
-          id: "syl_chaussettes",
-          name: "Chaussettes",
-          isMajorGroup: true,
-          subpoints: ["Achat chaussettes"]
-        },
-        {
-          id: "syl_habits_pull",
-          name: "Habits / Pull",
-          isMajorGroup: true,
-          subpoints: ["Vêtements / Pull"]
-        },
-        {
-          id: "syl_revenus_divers",
-          name: "Revenus divers",
-          isMajorGroup: true,
-          subpoints: ["Entrées / Gains"]
-        }
-      ]
-    };
-
-    const STORAGE_KEY = "methode_sme_v5_state";
-    const LEGACY_KEYS = ["methode_sme_v4_state", "methode_sme_v3_state", "methode_sme_v2_state"];
-
-    let currentMode = "maison";
-    let currentTab = "dashboard";
-    let sb = null;
-    let currentUser = null;
-
-    try {
-      if (
-        SUPABASE_URL.startsWith("https://") &&
-        SUPABASE_ANON_KEY.length > 10 &&
-        window.supabase
-      ) {
-        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      }
-    } catch (e) {
-      sb = null;
-    }
-
-    function getCurrentMonthKey() {
-      const now = new Date();
-      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-    }
-
-    function formatFCFA(n) {
-      return `${Number(n || 0).toLocaleString("fr-FR")} FCFA`;
-    }
-
-    function formatDateTime(iso) {
-      const d = new Date(iso);
-      if (isNaN(d.getTime())) return String(iso || "");
-      return d.toLocaleString("fr-FR", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit"
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
     }
-
-    function cloneDefaults() {
-      return JSON.parse(JSON.stringify(DEFAULT_STRUCTURE));
-    }
-
-    function normalizeName(str) {
-      return String(str || "")
-        .trim()
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "");
-    }
-
-    function mergeModeGroups(savedGroups, modeKey) {
-      const base = cloneDefaults()[modeKey];
-      if (!Array.isArray(savedGroups) || savedGroups.length === 0) {
-        return base;
-      }
-
-      const merged = savedGroups.map(g => {
-        const matchDef = base.find(
-          d => d.id === g.id || normalizeName(d.name) === normalizeName(g.name)
-        );
-        const savedSubs = Array.isArray(g.subpoints) ? [...g.subpoints] : [];
-        if (savedSubs.length === 0 && matchDef && Array.isArray(matchDef.subpoints)) {
-          matchDef.subpoints.forEach(defSub => {
-            if (!savedSubs.some(s => normalizeName(s) === normalizeName(defSub))) {
-              savedSubs.push(defSub);
-            }
-          });
-        }
-        return {
-          id: g.id || (matchDef ? matchDef.id : "grp_" + Math.random().toString(36).slice(2, 7)),
-          name: g.name || (matchDef ? matchDef.name : "Catégorie"),
-          isMajorGroup: true,
-          subpoints: savedSubs
-        };
-      });
-
-      base.forEach(defGrp => {
-        const alreadyPresent = merged.some(
-          m => m.id === defGrp.id || normalizeName(m.name) === normalizeName(defGrp.name)
-        );
-        if (!alreadyPresent) {
-          merged.push(defGrp);
-        }
-      });
-
-      return merged;
-    }
-
-    function ensureValidState(rawObj) {
-      const fallback = {
-        groups: cloneDefaults(),
-        transactions: [],
-        pendingSync: []
-      };
-      if (!rawObj || typeof rawObj !== "object") return fallback;
-
-      const groupsObj = rawObj.groups && typeof rawObj.groups === "object" ? rawObj.groups : {};
-      return {
-        groups: {
-          maison: mergeModeGroups(groupsObj.maison, "maison"),
-          sylva: mergeModeGroups(groupsObj.sylva, "sylva")
-        },
-        transactions: Array.isArray(rawObj.transactions) ? rawObj.transactions : [],
-        pendingSync: Array.isArray(rawObj.pendingSync) ? rawObj.pendingSync : []
-      };
-    }
-
-    function loadState() {
-      try {
-        const currentRaw = localStorage.getItem(STORAGE_KEY);
-        if (currentRaw) {
-          return ensureValidState(JSON.parse(currentRaw));
-        }
-      } catch (e) {}
-
-      for (const oldKey of LEGACY_KEYS) {
-        try {
-          const oldRaw = localStorage.getItem(oldKey);
-          if (oldRaw) {
-            const migrated = ensureValidState(JSON.parse(oldRaw));
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
-            return migrated;
-          }
-        } catch (e) {}
-      }
-
-      return ensureValidState(null);
-    }
-
-    let state = loadState();
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
-    }
-
-    function updateNetBadge() {
-      const badge = document.getElementById("netBadge");
-      const online = navigator.onLine;
-      const pending = (state.pendingSync || []).length;
-      if (!online) {
-        badge.textContent = "Hors ligne • Local";
-        badge.style.color = "#f59e0b";
-      } else if (pending > 0) {
-        badge.textContent = `En ligne • ${pending} à synchro`;
-        badge.style.color = "#f59e0b";
-      } else {
-        badge.textContent = currentUser ? "En ligne • Cloud OK" : "En ligne • Prêt";
-        badge.style.color = "#22c55e";
-      }
-      const syncText = document.getElementById("syncStatusText");
-      if (syncText) {
-        syncText.textContent = `État réseau : ${online ? "Connecté" : "Hors ligne"} | Utilisateur : ${
-          currentUser ? currentUser.email : "Mode local (non connecté)"
-        } | En attente cloud : ${pending}`;
-      }
-    }
-
-    function setMode(mode) {
-      currentMode = mode === "sylva" ? "sylva" : "maison";
-      state = ensureValidState(state);
-
-      document.getElementById("btnMaison").classList.toggle("active", currentMode === "maison");
-      document.getElementById("btnSylva").classList.toggle("active", currentMode === "sylva");
-
-      const typeSelect = document.getElementById("txType");
-      if (currentMode === "maison") {
-        typeSelect.value = "expense";
-        typeSelect.disabled = true;
-      } else {
-        typeSelect.disabled = false;
-      }
-      toggleTypeStyle();
-      populateSelectors();
-      renderAll();
-    }
-
-    function toggleTypeStyle() {
-      const typeSelect = document.getElementById("txType");
-      typeSelect.style.color = typeSelect.value === "income" ? "#22c55e" : "#ef4444";
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function populateSelectors(selectedTargetValue = null) {
-      state = ensureValidState(state);
-      const list = state.groups[currentMode] || [];
-      const targetSelect = document.getElementById("txTarget");
-      const parentSelect = document.getElementById("subParentSelect");
-
-      const targetOptions = [];
-      const parentOptions = [];
-
-      list.forEach(g => {
-        parentOptions.push(`<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`);
-        if (Array.isArray(g.subpoints) && g.subpoints.length > 0) {
-          g.subpoints.forEach(sub => {
-            const val = `sub:${g.id}::${sub}`;
-            targetOptions.push(
-              `<option value="${escapeHtml(val)}">${escapeHtml(g.name)} → ${escapeHtml(sub)}</option>`
-            );
-          });
-        } else {
-          const val = `maj:${g.id}`;
-          targetOptions.push(`<option value="${escapeHtml(val)}">${escapeHtml(g.name)} (Direct)</option>`);
-        }
-      });
-
-      targetSelect.innerHTML = targetOptions.join("");
-      parentSelect.innerHTML = parentOptions.join("");
-
-      if (selectedTargetValue && [...targetSelect.options].some(o => o.value === selectedTargetValue)) {
-        targetSelect.value = selectedTargetValue;
-      }
-    }
-
-    function setTab(tab, el) {
-      currentTab = tab;
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      if (el) el.classList.add("active");
-      ["dashboard", "history", "archives", "coach", "account"].forEach(v => {
-        document.getElementById(`view-${v}`).style.display = v === tab ? "block" : "none";
-      });
-      renderAll();
-    }
-
-    function addMajorPoint() {
-      const input = document.getElementById("newMajorName");
-      const name = input.value.trim();
-      if (!name) return;
-
-      const list = state.groups[currentMode] || [];
-      const exists = list.some(g => normalizeName(g.name) === normalizeName(name));
-      if (!exists) {
-        const newId = "maj_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-        list.push({
-          id: newId,
-          name,
-          isMajorGroup: true,
-          subpoints: []
-        });
-        saveState();
-        populateSelectors(`maj:${newId}`);
-        const parentSelect = document.getElementById("subParentSe
+  </script>
+</body>
+</html>
