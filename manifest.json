@@ -1,8 +1,24 @@
 {
-  "name": "Méthode SMM",
-  "short_name": "Méthode SMM",
+  "name": "Méthode SME",
+  "short_name": "SME",
+  "description": "Application de gestion budgétaire Maison & Sylva — Méthode SME",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#0b0d10",
-  "theme_color": "#0b0d10"
+  "orientation": "portrait",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
